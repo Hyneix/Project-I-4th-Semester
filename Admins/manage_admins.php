@@ -1,16 +1,20 @@
 <?php
 include "admin_header.php";
 
-if (!$is_super_admin) {
-    ?>
-    <div class="alert alert-danger">Unauthorized. Only a Super Admin can open this page.</div>
-    </div>
-<?php
-include "Footer.php";
-?>
-    </body>
-    </html>
-    <?php
+require_privilege('manage_admins');
+
+// Delete an admin (you cannot delete yourself)
+if (isset($_POST['delete_admin'])) {
+    $delete_id = (int) $_POST['admin_id'];
+
+    if ($delete_id == $_SESSION['admin_id']) {
+        header("Location: manage_admins.php?error=" . urlencode("You cannot delete your own account."));
+    } else {
+        $stmt = mysqli_prepare($conn, "DELETE FROM admins WHERE admin_id = ?");
+        mysqli_stmt_bind_param($stmt, "i", $delete_id);
+        mysqli_stmt_execute($stmt);
+        header("Location: manage_admins.php?msg=" . urlencode("Admin deleted."));
+    }
     exit();
 }
 
@@ -73,6 +77,7 @@ $admins = mysqli_query($conn, "SELECT admins.admin_id, admins.full_name, admins.
                 <th>Email</th>
                 <th>Role</th>
                 <th>Change Role</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -99,6 +104,17 @@ $admins = mysqli_query($conn, "SELECT admins.admin_id, admins.full_name, admins.
                             <?php } ?>
                         </select>
                         <button type="submit" name="change_role" class="btn btn-dark btn-sm">Save</button>
+                    </form>
+                <?php } ?>
+            </td>
+            <td class="text-nowrap">
+                <a href="admin_edit.php?admin_id=<?php echo (int) $a['admin_id']; ?>" class="btn btn-outline-dark btn-sm">Edit / Password</a>
+
+                <?php if ($a['admin_id'] != $_SESSION['admin_id']) { ?>
+                    <form method="POST" action="manage_admins.php" class="d-inline"
+                          onsubmit="return confirm('Delete this admin?');">
+                        <input type="hidden" name="admin_id" value="<?php echo (int) $a['admin_id']; ?>">
+                        <button type="submit" name="delete_admin" class="btn btn-dark btn-sm">Delete</button>
                     </form>
                 <?php } ?>
             </td>

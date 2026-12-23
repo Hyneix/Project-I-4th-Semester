@@ -12,8 +12,67 @@ $user_id = $_SESSION['user_id'];
 $user_name = $_SESSION['full_name'];
 
 $upload_msg = "";
+$profile_error = "";
 
-$sql = "SELECT created_at FROM users WHERE user_id = ?";
+// Save new name and phone number
+if (isset($_POST['save_details'])) {
+
+    $new_name = trim($_POST['full_name']);
+    $new_phone = trim($_POST['phone']);
+
+    // Login works with the name, so two users cannot have the same one
+    $stmt = $conn->prepare("SELECT user_id FROM users WHERE full_name = ? AND user_id != ?");
+    $stmt->bind_param("si", $new_name, $user_id);
+    $stmt->execute();
+    $name_taken = $stmt->get_result()->num_rows > 0;
+
+    if (!preg_match("/^[A-Za-z ]+$/", $new_name)) {
+        $profile_error = "Name should contain only letters and spaces.";
+    } elseif (!preg_match("/^[0-9]{10}$/", $new_phone)) {
+        $profile_error = "Phone number must be exactly 10 digits.";
+    } elseif ($name_taken) {
+        $profile_error = "That name is already used.";
+    } else {
+        $stmt = $conn->prepare("UPDATE users SET full_name = ?, phone = ? WHERE user_id = ?");
+        $stmt->bind_param("ssi", $new_name, $new_phone, $user_id);
+        $stmt->execute();
+
+        $_SESSION['full_name'] = $new_name; // so the header shows the new name
+        header("Location: UserProfile.php?saved=details");
+        exit();
+    }
+}
+
+// Change password
+if (isset($_POST['change_password'])) {
+
+    $current = $_POST['current_password'];
+    $new = $_POST['new_password'];
+    $confirm = $_POST['confirm_password'];
+
+    $stmt = $conn->prepare("SELECT password FROM users WHERE user_id = ?");
+    $stmt->bind_param("i", $user_id);
+    $stmt->execute();
+    $saved = $stmt->get_result()->fetch_assoc();
+
+    if (!password_verify($current, $saved['password'])) {
+        $profile_error = "Current password is wrong.";
+    } elseif (strlen($new) < 6) {
+        $profile_error = "New password must be at least 6 characters.";
+    } elseif ($new !== $confirm) {
+        $profile_error = "New passwords do not match.";
+    } else {
+        $hash = password_hash($new, PASSWORD_DEFAULT);
+        $stmt = $conn->prepare("UPDATE users SET password = ? WHERE user_id = ?");
+        $stmt->bind_param("si", $hash, $user_id);
+        $stmt->execute();
+
+        header("Location: UserProfile.php?saved=password");
+        exit();
+    }
+}
+
+$sql = "SELECT full_name, phone, created_at FROM users WHERE user_id = ?";
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
@@ -58,6 +117,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES['profile_pic'])) {
     }
 }
 
+// This user's messages that have a reply
+$stmt = $conn->prepare("SELECT subject, message, reply FROM contact_messages
+                        WHERE user_id = ? AND reply IS NOT NULL
+                        ORDER BY message_id DESC LIMIT 5");
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+$replies = $stmt->get_result();
+$stmt->close();
+
 $profile_pic = "uploads/user_" . $user_id . ".jpg";
 $has_profile_pic = file_exists($profile_pic);
 
@@ -81,7 +149,7 @@ $upcoming_result = $stmt->get_result();
 $stmt->close();
 
 
-$sql = "SELECT r.room_name, b.booking_status,
+$sql = "SELECT r.room_name, b.booking_status, b.cancel_reason,
                COALESCE(b.check_in_date, b.booking_date) AS stay_date
         FROM bookings b
         JOIN rooms r ON r.room_id = b.room_id
@@ -360,6 +428,8 @@ function timeAgo($date)
                             <?php echo htmlspecialchars($user_name); ?>
                         </div>
 
+                        <button type="button" class="btn btn-dark mt-3" onclick="toggleEdit()">Edit profile</button>
+
                         <div class="text-start" style="margin-top:20px;">
 
                             <p class="section-heading">
@@ -415,6 +485,70 @@ function timeAgo($date)
 
 
             <div>
+
+                <?php if ($profile_error != "") { ?>
+                    <div class="alert alert-danger"><?php echo htmlspecialchars($profile_error); ?></div>
+                <?php } elseif (isset($_GET['saved'])) { ?>
+                    <div class="alert alert-success">Your changes have been saved.</div>
+                <?php } ?>
+
+                <!-- Hidden until "Edit profile" is clicked. It stays open if there is an error. -->
+                <div id="edit_box" style="display: <?php echo $profile_error != "" ? "block" : "none"; ?>;">
+
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">Edit profile</h6>
+
+                        <form method="POST" action="UserProfile.php">
+                            <label for="full_name">Full Name</label>
+                            <input type="text" class="form-control mb-3" id="full_name" name="full_name"
+                                   value="<?php echo htmlspecialchars($user['full_name']); ?>" required>
+
+                            <label for="phone">Phone</label>
+                            <input type="text" class="form-control mb-3" id="phone" name="phone"
+                                   value="<?php echo htmlspecialchars((string) $user['phone']); ?>" required>
+
+                            <button type="submit" name="save_details" class="btn btn-dark">Save changes</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">Change password</h6>
+
+                        <form method="POST" action="UserProfile.php" onsubmit="return checkPassword()">
+                            <label for="current_password">Current password</label>
+                            <input type="password" class="form-control mb-3" id="current_password" name="current_password" required>
+
+                            <label for="new_password">New password (at least 6 characters)</label>
+                            <input type="password" class="form-control mb-3" id="new_password" name="new_password" minlength="6" required>
+
+                            <label for="confirm_password">Confirm new password</label>
+                            <input type="password" class="form-control mb-3" id="confirm_password" name="confirm_password" required>
+
+                            <button type="submit" name="change_password" class="btn btn-dark">Change password</button>
+                        </form>
+                    </div>
+                </div>
+
+                </div>
+
+                <?php if ($replies->num_rows > 0) { ?>
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-title">Replies to your messages</h6>
+
+                            <?php while ($row = $replies->fetch_assoc()) { ?>
+                                <div class="history-item">
+                                    <strong><?php echo htmlspecialchars($row['subject']); ?></strong>
+                                    <div class="text-muted">You: <?php echo htmlspecialchars($row['message']); ?></div>
+                                    <div>Reply: <?php echo nl2br(htmlspecialchars($row['reply'])); ?></div>
+                                </div>
+                            <?php } ?>
+                        </div>
+                    </div>
+                <?php } ?>
 
                 <div class="card">
 
@@ -501,6 +635,10 @@ function timeAgo($date)
                                         <?php echo $ago; ?>
                                     </small>
 
+                                    <?php if (!empty($row['cancel_reason'])) { ?>
+                                        <div>Message from admin: <?php echo htmlspecialchars($row['cancel_reason']); ?></div>
+                                    <?php } ?>
+
                                 </div>
 
                             <?php } ?>
@@ -527,6 +665,30 @@ function timeAgo($date)
     </div>
 
     <?php include "Footer.php"; ?>
+
+    <script>
+        function toggleEdit() {
+            var box = document.getElementById("edit_box");
+
+            if (box.style.display == "none") {
+                box.style.display = "block";
+                box.scrollIntoView();
+            } else {
+                box.style.display = "none";
+            }
+        }
+
+        function checkPassword() {
+            var newPassword = document.getElementById("new_password").value;
+            var confirmPassword = document.getElementById("confirm_password").value;
+
+            if (newPassword != confirmPassword) {
+                alert("New passwords do not match.");
+                return false;
+            }
+            return true;
+        }
+    </script>
 
 
 </body>

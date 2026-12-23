@@ -49,12 +49,14 @@ $recent_messages = mysqli_query($conn, "SELECT full_name, subject, message, crea
         </div>
     </div>
 
+    <?php if (can('manage_users')) { ?>
     <div>
         <div class="summary-card">
             <div class="label">Total Users</div>
             <div class="number"><?php echo $total_users; ?></div>
         </div>
     </div>
+    <?php } ?>
 
     <div>
         <div class="summary-card">
@@ -63,6 +65,7 @@ $recent_messages = mysqli_query($conn, "SELECT full_name, subject, message, crea
         </div>
     </div>
 
+    <?php if (can('reply_messages')) { ?>
     <div class="full-width">
         <div class="box">
             <div class="d-flex justify-content-between align-items-center mb-2">
@@ -100,6 +103,7 @@ $recent_messages = mysqli_query($conn, "SELECT full_name, subject, message, crea
 
         </div>
     </div>
+    <?php } ?>
 
 </div>
 

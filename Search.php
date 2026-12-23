@@ -251,7 +251,7 @@ body {
     </div>
 
     <h2 class="results-title">
-        Available Rooms
+        Rooms
         <span class="total-text">
             (<?php echo $total_rooms; ?> room<?php if ($total_rooms != 1) { echo "s"; } ?> found)
         </span>

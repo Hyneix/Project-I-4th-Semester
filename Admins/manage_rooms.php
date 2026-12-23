@@ -1,5 +1,6 @@
 <?php
 include "admin_header.php";
+require_privilege('manage_rooms');
 
 $show = 6;
 if (isset($_GET['show'])) {
@@ -15,6 +16,19 @@ if ($show < 6) {
 // Delete a room
 if (isset($_POST['delete_room'])) {
     $room_id = (int) $_POST['room_id'];
+
+    // Do not delete if this room has a current or upcoming booking
+    $stmt = mysqli_prepare($conn, "SELECT booking_id FROM bookings
+                                   WHERE room_id = ?
+                                   AND booking_status IN ('Pending', 'Approved')
+                                   AND check_out_date >= CURDATE()");
+    mysqli_stmt_bind_param($stmt, "i", $room_id);
+    mysqli_stmt_execute($stmt);
+
+    if (mysqli_num_rows(mysqli_stmt_get_result($stmt)) > 0) {
+        header("Location: " . "manage_rooms.php?show=" . $show . "&error=" . urlencode("Cannot delete: this room has upcoming bookings."));
+        exit();
+    }
 
     $stmt = mysqli_prepare($conn, "DELETE FROM rooms WHERE room_id = ?");
     mysqli_stmt_bind_param($stmt, "i", $room_id);

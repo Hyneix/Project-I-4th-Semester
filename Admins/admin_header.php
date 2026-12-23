@@ -30,6 +30,32 @@ if (!$admin) {
 $_SESSION['role_id'] = $admin['role_id'];
 $is_super_admin = ($admin['role_name'] == 'Super Admin');
 
+// Read what this role is allowed to do from the database
+$role_id = (int) $admin['role_id'];
+$result = mysqli_query($conn, "SELECT privileges.privilege_name
+                               FROM role_privileges
+                               JOIN privileges ON role_privileges.privilege_id = privileges.privilege_id
+                               WHERE role_privileges.role_id = $role_id");
+$my_privileges = [];
+while ($row = mysqli_fetch_assoc($result)) {
+    $my_privileges[] = $row['privilege_name'];
+}
+
+function can($privilege)
+{
+    global $my_privileges;
+    return in_array($privilege, $my_privileges);
+}
+
+// Put this at the top of a page to block admins who are not allowed
+function require_privilege($privilege)
+{
+    if (!can($privilege)) {
+        header("Location: admin_dashboard.php?error=" . urlencode("You are not allowed to open that page."));
+        exit();
+    }
+}
+
 $current_page = basename($_SERVER['PHP_SELF']);
 $first_letter = mb_strtoupper(mb_substr($_SESSION['admin_name'], 0, 1));
 ?>
@@ -49,12 +75,20 @@ $first_letter = mb_strtoupper(mb_substr($_SESSION['admin_name'], 0, 1));
 
     <nav class="nav-section">
         <a href="admin_dashboard.php" class="<?php if ($current_page == 'admin_dashboard.php') echo 'active'; ?>">Dashboard</a>
-        <a href="manage_rooms.php" class="<?php if ($current_page == 'manage_rooms.php' || $current_page == 'room_form.php') echo 'active'; ?>">Rooms</a>
-        <a href="manage_bookings.php" class="<?php if ($current_page == 'manage_bookings.php') echo 'active'; ?>">Bookings</a>
-        <a href="manage_users.php" class="<?php if ($current_page == 'manage_users.php') echo 'active'; ?>">Users</a>
-        <a href="manage_messages.php" class="<?php if ($current_page == 'manage_messages.php') echo 'active'; ?>">Messages</a>
+        <?php if (can('manage_rooms')) { ?>
+            <a href="manage_rooms.php" class="<?php if ($current_page == 'manage_rooms.php' || $current_page == 'room_form.php') echo 'active'; ?>">Rooms</a>
+        <?php } ?>
+        <?php if (can('manage_bookings')) { ?>
+            <a href="manage_bookings.php" class="<?php if ($current_page == 'manage_bookings.php') echo 'active'; ?>">Bookings</a>
+        <?php } ?>
+        <?php if (can('manage_users')) { ?>
+            <a href="manage_users.php" class="<?php if ($current_page == 'manage_users.php') echo 'active'; ?>">Users</a>
+        <?php } ?>
+        <?php if (can('reply_messages')) { ?>
+            <a href="manage_messages.php" class="<?php if ($current_page == 'manage_messages.php') echo 'active'; ?>">Messages</a>
+        <?php } ?>
 
-        <?php if ($is_super_admin) { ?>
+        <?php if (can('manage_admins')) { ?>
             <a href="manage_admins.php" class="<?php if ($current_page == 'manage_admins.php') echo 'active'; ?>">Admins</a>
         <?php } ?>
     </nav>

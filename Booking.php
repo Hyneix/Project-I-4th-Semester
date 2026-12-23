@@ -25,6 +25,11 @@ $room = $result->fetch_assoc();
 
 $logged_in = isset($_SESSION['user_id']);
 
+// Remember this room, so login.php can bring the user back here
+if (!$logged_in && $room) {
+    $_SESSION['after_login'] = "Booking.php?room_id=" . $room_id;
+}
+
 
 if (isset($_GET['success'])) {
     $success = "Booking submitted successfully. Waiting for admin approval.";
@@ -64,6 +69,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && $logged_in) {
 
 
 
+        // Lock this room, so two people cannot book it at the same moment.
+        // A second request waits here until the first one has finished.
+        $conn->begin_transaction();
+
+        $stmt = $conn->prepare("SELECT room_id FROM rooms WHERE room_id = ? FOR UPDATE");
+        $stmt->bind_param("i", $room_id);
+        $stmt->execute();
+        $stmt->get_result();
+
+
+        // Is there a booking that overlaps these dates?
         $sql = "SELECT booking_id
                 FROM bookings
                 WHERE room_id = ?
@@ -150,6 +166,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && $logged_in) {
 
             if ($stmt->execute()) {
 
+                $conn->commit(); // save the booking and unlock the room
+
                 header(
                     "Location: Booking.php?room_id="
                         . $room_id
@@ -162,6 +180,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && $logged_in) {
                 $error = "Booking failed. Please try again.";
             }
         }
+
+        $conn->commit(); // unlock the room if nothing was booked
     }
 }
 

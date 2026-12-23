@@ -1,5 +1,6 @@
 <?php
 include "admin_header.php";
+require_privilege('manage_rooms');
 
 
 $room_id = 0;

@@ -1,9 +1,23 @@
 <?php
 include "admin_header.php";
+require_privilege('manage_users');
 
 // Delete a user
 if (isset($_POST['delete_user'])) {
     $user_id = (int) $_POST['user_id'];
+
+    // Do not delete if this user has a current or upcoming booking
+    $stmt = mysqli_prepare($conn, "SELECT booking_id FROM bookings
+                                   WHERE user_id = ?
+                                   AND booking_status IN ('Pending', 'Approved')
+                                   AND check_out_date >= CURDATE()");
+    mysqli_stmt_bind_param($stmt, "i", $user_id);
+    mysqli_stmt_execute($stmt);
+
+    if (mysqli_num_rows(mysqli_stmt_get_result($stmt)) > 0) {
+        header("Location: " . "manage_users.php?error=" . urlencode("Cannot delete: this user has upcoming bookings."));
+        exit();
+    }
 
     $stmt = mysqli_prepare($conn, "DELETE FROM users WHERE user_id = ?");
     mysqli_stmt_bind_param($stmt, "i", $user_id);

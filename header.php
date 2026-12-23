@@ -135,8 +135,8 @@ $currentPage = strtolower(basename($_SERVER['PHP_SELF']));
            Search
         </a>
 
-        <a href="Booking.php"
-           class="<?php echo $currentPage == 'booking.php' ? 'active' : ''; ?>">
+        <a href="my_bookings.php"
+           class="<?php echo $currentPage == 'my_bookings.php' ? 'active' : ''; ?>">
            Bookings
         </a>
 

@@ -1,6 +1,8 @@
 <?php
 
 include "admin_header.php";
+require_privilege('manage_bookings');
+include __DIR__ . "/../cancel_rule.php";
 
 $filter = "";
 
@@ -84,21 +86,45 @@ if (isset($_POST['action'])) {
 
     } elseif ($action == "cancel") {
 
-        $sql = "UPDATE bookings
-                SET booking_status = 'Cancelled'
-                WHERE booking_id = ?";
+        $reason = trim($_POST['reason'] ?? "");
 
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("i", $booking_id);
-        $stmt->execute();
+        if ($booking['booking_status'] == "Cancelled") {
 
-        $message = "Booking cancelled successfully.";
+            $error = "This booking is already cancelled.";
+
+        } elseif (!can_cancel($booking['check_in_date'])) {
+
+            $error = "Too late to cancel. Check-in is $cancel_limit_days days away or less.";
+
+        } elseif ($reason == "") {
+
+            $error = "Please write a reason before cancelling.";
+
+        } elseif (mb_strlen($reason) > 255) {
+
+            $error = "The reason must be 255 characters or less.";
+
+        } else {
+
+            $sql = "UPDATE bookings
+                    SET booking_status = 'Cancelled', cancel_reason = ?
+                    WHERE booking_id = ?";
+
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param("si", $reason, $booking_id);
+            $stmt->execute();
+
+            $message = "Booking cancelled successfully.";
+        }
     }
 
-    $url = "manage_bookings.php";
+    // Send the result in the address, so it can be shown after the redirect
+    $url = "manage_bookings.php?status=" . urlencode($filter);
 
-    if ($filter != "") {
-        $url .= "?status=" . urlencode($filter);
+    if (isset($error)) {
+        $url .= "&error=" . urlencode($error);
+    } elseif (isset($message)) {
+        $url .= "&msg=" . urlencode($message);
     }
 
     header("Location: " . $url);
@@ -113,7 +139,8 @@ $sql = "SELECT
             b.check_out_date,
             b.guests,
             b.total_price,
-            b.booking_status
+            b.booking_status,
+            b.cancel_reason
         FROM bookings b
         JOIN users u ON b.user_id = u.user_id
         JOIN rooms r ON b.room_id = r.room_id";
@@ -222,6 +249,10 @@ $bookings = $stmt->get_result();
 
                         <td>
                             <?php echo htmlspecialchars($booking['booking_status']); ?>
+
+                            <?php if (!empty($booking['cancel_reason'])) { ?>
+                                <div class="text-muted"><?php echo htmlspecialchars($booking['cancel_reason']); ?></div>
+                            <?php } ?>
                         </td>
 
                         <td>
@@ -242,15 +273,26 @@ $bookings = $stmt->get_result();
 
                             <?php if ($booking['booking_status'] != "Cancelled") { ?>
 
-                                <form method="POST" style="display:inline;" onsubmit="return confirm('Cancel this booking?');">
+                                <?php if (can_cancel($booking['check_in_date'])) { ?>
 
-                                    <input type="hidden" name="booking_id" value="<?php echo $booking['booking_id']; ?>">
+                                    <form method="POST" onsubmit="return confirm('Cancel this booking?');">
 
-                                    <button type="submit" name="action" value="cancel" class="btn btn-outline-dark btn-sm">
-                                        Cancel
-                                    </button>
+                                        <input type="hidden" name="booking_id" value="<?php echo $booking['booking_id']; ?>">
 
-                                </form>
+                                        <input type="text" name="reason" class="form-control mb-2" maxlength="255"
+                                               placeholder="Reason for cancelling" required>
+
+                                        <button type="submit" name="action" value="cancel" class="btn btn-outline-dark btn-sm">
+                                            Cancel booking
+                                        </button>
+
+                                    </form>
+
+                                <?php } else { ?>
+
+                                    <div class="text-muted">Too late to cancel</div>
+
+                                <?php } ?>
 
                             <?php } ?>
 

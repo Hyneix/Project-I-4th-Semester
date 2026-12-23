@@ -1,4 +1,4 @@
-<?php $base = isset($base) ? $base : "";  ?>
+<?php $base = "../"; // the public pages are one folder up  ?>
 
 
 <style>

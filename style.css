@@ -83,3 +83,8 @@ small, .small { font-size: 14px; }
 @media (min-width: 992px) {
     .contact-layout { grid-template-columns: 2fr 1fr; }
 }
+
+/* ===== My Bookings table ===== */
+.table-box { overflow-x: auto; background: #fff; border: 1px solid #ddd; border-radius: 6px; }
+.bookings-table { width: 100%; border-collapse: collapse; }
+.bookings-table th, .bookings-table td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; white-space: nowrap; }
