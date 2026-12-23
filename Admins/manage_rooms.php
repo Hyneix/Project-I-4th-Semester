@@ -41,10 +41,10 @@ $rooms = mysqli_stmt_get_result($stmt);
 
 <?php if (mysqli_num_rows($rooms) > 0) { ?>
 
-    <div class="row g-4">
+    <div class="room-grid">
 
         <?php while ($room = mysqli_fetch_assoc($rooms)) { ?>
-        <div class="col-md-6 col-lg-4">
+        <div>
             <div class="admin-room-card">
 
                 <!-- Image + status label -->
@@ -115,6 +115,8 @@ $rooms = mysqli_stmt_get_result($stmt);
 
 </div>
 
-<?php $base = "../"; include "../Footer.php"; ?>
+<?php
+include "Footer.php";
+?>
 </body>
 </html>

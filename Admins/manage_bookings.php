@@ -281,11 +281,7 @@ $bookings = $stmt->get_result();
 </div>
 
 <?php
-
-$base = "../";
-
-include "../Footer.php";
-
+include "Footer.php";
 ?>
 
 </body>

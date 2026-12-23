@@ -102,6 +102,8 @@ $messages = mysqli_stmt_get_result($stmt);
 
 </div>
 
-<?php $base = "../"; include "../Footer.php"; ?>
+<?php
+include "Footer.php";
+?>
 </body>
 </html>

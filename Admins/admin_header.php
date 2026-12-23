@@ -9,7 +9,7 @@ if (!isset($_SESSION['admin_id'])) {
     exit();
 }
 
-include "../dbconnection.php";
+include "./dbconnection.php";
 
 $admin_id = (int) $_SESSION['admin_id'];
 $sql = "SELECT admins.role_id, admin_roles.role_name
@@ -39,7 +39,6 @@ $first_letter = mb_strtoupper(mb_substr($_SESSION['admin_name'], 0, 1));
 <meta charset="UTF-8">
 <title>Admin - Room Booking System</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>

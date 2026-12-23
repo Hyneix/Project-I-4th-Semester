@@ -58,8 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register - Room Booking System</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 
     <link href="auth.css" rel="stylesheet">
 </head>
@@ -74,7 +73,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <div class="login-box">
 
         <div class="card-icon">
-            <i class="bi bi-person-plus"></i>
+            <span class="icon">&#128100;</span>
         </div>
 
         <h1>Create your account</h1>
@@ -91,7 +90,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <div class="form-group">
                 <label for="full_name" class="visually-hidden">Full Name</label>
                 <div class="input-box">
-                    <i class="bi bi-person field-icon"></i>
+                    <span class="icon field-icon">&#128100;</span>
                     <input type="text" id="full_name" name="full_name" placeholder="Enter full name">
                 </div>
             </div>
@@ -99,7 +98,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <div class="form-group">
                 <label for="email" class="visually-hidden">Email</label>
                 <div class="input-box">
-                    <i class="bi bi-envelope field-icon"></i>
+                    <span class="icon field-icon">&#9993;</span>
                     <input type="text" id="email" name="email" placeholder="Enter email">
                 </div>
             </div>
@@ -107,7 +106,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <div class="form-group">
                 <label for="phone" class="visually-hidden">Phone</label>
                 <div class="input-box">
-                    <i class="bi bi-telephone field-icon"></i>
+                    <span class="icon field-icon">&#9742;</span>
                     <input type="text" id="phone" name="phone" placeholder="Enter 10 digit phone number">
                 </div>
             </div>
@@ -115,10 +114,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <div class="form-group">
                 <label for="password" class="visually-hidden">Password</label>
                 <div class="input-box">
-                    <i class="bi bi-lock-fill field-icon"></i>
+                    <span class="icon field-icon">&#128274;</span>
                     <input type="password" id="password" name="password" placeholder="Enter password (min 6 characters)">
                     <button type="button" class="toggle-password" onclick="togglePassword('password', this)" aria-label="Show or hide password">
-                        <i class="bi bi-eye-slash"></i>
+                        Show
                     </button>
                 </div>
             </div>
@@ -126,10 +125,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <div class="form-group">
                 <label for="confirm_password" class="visually-hidden">Confirm Password</label>
                 <div class="input-box">
-                    <i class="bi bi-lock-fill field-icon"></i>
+                    <span class="icon field-icon">&#128274;</span>
                     <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm password">
                     <button type="button" class="toggle-password" onclick="togglePassword('confirm_password', this)" aria-label="Show or hide password">
-                        <i class="bi bi-eye-slash"></i>
+                        Show
                     </button>
                 </div>
             </div>
@@ -212,18 +211,15 @@ function validateForm() {
 
 function togglePassword(inputId, button) {
     var input = document.getElementById(inputId);
-    var icon = button.querySelector("i");
-
     if (input.type == "password") {
         input.type = "text";
-        icon.className = "bi bi-eye";
+        button.textContent = "Hide";
     } else {
         input.type = "password";
-        icon.className = "bi bi-eye-slash";
+        button.textContent = "Show";
     }
 }
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -59,8 +59,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Room Booking System</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 
     <link href="auth.css" rel="stylesheet">
 </head>
@@ -75,23 +74,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <div class="login-box">
 
         <div class="card-icon">
-            <i class="bi bi-box-arrow-in-right"></i>
+            <span class="icon">&#128274;</span>
         </div>
 
         <h1>Sign in to your account</h1>
         <p class="subtitle">Find and book your perfect room in seconds.</p>
 
         <?php if ($success != "") { ?>
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <div class="alert alert-success" role="alert">
                 <?php echo $success; ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="close-btn" onclick="this.parentElement.remove()">&times;</button>
             </div>
         <?php } ?>
 
         <?php if ($error != "") { ?>
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <div class="alert alert-danger" role="alert">
                 <?php echo $error; ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="close-btn" onclick="this.parentElement.remove()">&times;</button>
             </div>
         <?php } ?>
 
@@ -100,7 +99,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <div class="form-group">
                 <label for="login" class="visually-hidden">Username or Email</label>
                 <div class="input-box">
-                    <i class="bi bi-person field-icon"></i>
+                    <span class="icon field-icon">&#128100;</span>
                     <input type="text" id="login" name="login" placeholder="Enter full name or email">
                 </div>
             </div>
@@ -108,10 +107,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <div class="form-group">
                 <label for="password" class="visually-hidden">Password</label>
                 <div class="input-box">
-                    <i class="bi bi-lock-fill field-icon"></i>
+                    <span class="icon field-icon">&#128274;</span>
                     <input type="password" id="password" name="password" placeholder="Enter password">
                     <button type="button" class="toggle-password" onclick="togglePassword('password', this)" aria-label="Show or hide password">
-                        <i class="bi bi-eye-slash"></i>
+                        Show
                     </button>
                 </div>
             </div>
@@ -147,18 +146,15 @@ function validateForm() {
 
 function togglePassword(inputId, button) {
     var input = document.getElementById(inputId);
-    var icon = button.querySelector("i");
-
     if (input.type == "password") {
         input.type = "text";
-        icon.className = "bi bi-eye";
+        button.textContent = "Hide";
     } else {
         input.type = "password";
-        icon.className = "bi bi-eye-slash";
+        button.textContent = "Show";
     }
 }
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

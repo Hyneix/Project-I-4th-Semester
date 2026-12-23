@@ -63,6 +63,8 @@ $users = mysqli_query($conn, "SELECT user_id, full_name, email, phone, created_a
 
 </div>
 
-<?php $base = "../"; include "../Footer.php"; ?>
+<?php
+include "Footer.php";
+?>
 </body>
 </html>

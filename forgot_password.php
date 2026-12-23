@@ -52,7 +52,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Forgot Password - Room Booking System</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
     <style>
         body {
             background-color: #f0f2f5;
@@ -91,9 +91,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <h5 class="text-center mb-3">Reset Password</h5>
 
         <?php if ($message != "") { ?>
-            <div class="alert alert-<?php echo $type; ?> alert-dismissible fade show" role="alert">
+            <div class="alert alert-<?php echo $type; ?>" role="alert">
                 <?php echo $message; ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button" class="close-btn" onclick="this.parentElement.remove()">&times;</button>
             </div>
         <?php } ?>
 
@@ -176,6 +176,5 @@ function validateForm() {
 }
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

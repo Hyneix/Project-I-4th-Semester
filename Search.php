@@ -70,7 +70,7 @@ $show_more_link = "Search.php?location=" . urlencode($location)
 <title>Search Rooms - Room Booking System</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="style.css">
 
 <style>
 body {
@@ -226,23 +226,23 @@ body {
 
     <div class="search-form-box">
         <form action="Search.php" method="GET">
-            <div class="row g-3 align-items-end">
+            <div class="search-fields">
 
-                <div class="col-12 col-md-7">
+                <div>
                     <label for="location">Room name / type / location</label>
                     <input type="text" class="form-control" id="location" name="location"
                            placeholder="e.g. Kathmandu, Deluxe, Family"
                            value="<?php echo htmlspecialchars($location); ?>">
                 </div>
 
-                <div class="col-12 col-md-3">
+                <div>
                     <label for="guests">Guests</label>
                     <input type="number" class="form-control" id="guests" name="guests"
                            min="1" placeholder="1"
                            value="<?php if ($guests > 0) { echo $guests; } ?>">
                 </div>
 
-                <div class="col-12 col-md-2">
+                <div>
                     <button type="submit" class="btn btn-dark w-100">Search</button>
                 </div>
 
@@ -263,7 +263,19 @@ body {
 
             <?php while ($room = $rooms->fetch_assoc()) { ?>
 
-                <a href="Booking.php?room_id=<?php echo (int) $room['room_id']; ?>" class="room-link">
+                <?php
+                // Check the room status. Only 'Available' rooms can be opened.
+                $is_available = strtolower($room['status']) == 'available';
+
+                if ($is_available) {
+                    $link = 'Booking.php?room_id=' . (int) $room['room_id'];
+                    $click = '';
+                } else {
+                    $link = '#';
+                    $click = "alert('Sorry, this room is not available.'); return false;";
+                }
+                ?>
+                <a href="<?php echo $link; ?>" class="room-link" onclick="<?php echo htmlspecialchars($click); ?>">
                     <div class="room-card">
 
                         <?php if (!empty($room['image'])) { ?>
@@ -288,7 +300,9 @@ body {
                             <span class="unavailable">Unavailable</span>
                         <?php } ?>
 
-                        <span class="book-label">Book Now</span>
+                        <?php if ($is_available) { ?>
+                            <span class="book-label">Book Now</span>
+                        <?php } ?>
 
                     </div>
                 </a>

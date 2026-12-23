@@ -1,7 +1,5 @@
 <?php $base = isset($base) ? $base : "";  ?>
 
-<link rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
 <style>
 
@@ -96,9 +94,9 @@ body.dark-mode .site-footer {
 
         <div>
             <h6>Contact</h6>
-            <p><i class="bi bi-envelope"></i> support@roombooking.com</p>
-            <p><i class="bi bi-telephone"></i> +977-9800000000</p>
-            <p><i class="bi bi-geo-alt"></i> Kathmandu, Nepal</p>
+            <p><span>&#9993;</span> support@roombooking.com</p>
+            <p><span>&#9742;</span> +977-9800000000</p>
+            <p><span>&#128205;</span> Kathmandu, Nepal</p>
         </div>
 
     </div>

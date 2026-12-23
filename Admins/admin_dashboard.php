@@ -1,5 +1,6 @@
 <?php
 
+
 include "admin_header.php";
 
 date_default_timezone_set('Asia/Kathmandu');
@@ -32,37 +33,37 @@ $recent_messages = mysqli_query($conn, "SELECT full_name, subject, message, crea
     <h1 class="page-title">Dashboard</h1>
 </div>
 
-<div class="row g-3">
+<div class="summary-grid">
 
-    <div class="col-md-6">
+    <div>
         <div class="summary-card">
             <div class="label">Total Rooms</div>
             <div class="number"><?php echo $total_rooms; ?></div>
         </div>
     </div>
 
-    <div class="col-md-6">
+    <div>
         <div class="summary-card">
             <div class="label">Pending Bookings</div>
             <div class="number"><?php echo $pending_bookings; ?></div>
         </div>
     </div>
 
-    <div class="col-md-6">
+    <div>
         <div class="summary-card">
             <div class="label">Total Users</div>
             <div class="number"><?php echo $total_users; ?></div>
         </div>
     </div>
 
-    <div class="col-md-6">
+    <div>
         <div class="summary-card">
             <div class="label">Today's Check-ins</div>
             <div class="number"><?php echo $todays_checkins; ?></div>
         </div>
     </div>
 
-    <div class="col-12">
+    <div class="full-width">
         <div class="box">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <h2 class="box-title">Recent Messages <span class="count-text">(<?php echo $total_messages; ?> total)</span></h2>
@@ -105,11 +106,7 @@ $recent_messages = mysqli_query($conn, "SELECT full_name, subject, message, crea
 </div>
 
 <?php
-
-$base = "../";
-
-include "../Footer.php";
-
+include "Footer.php";
 ?>
 
 </body>

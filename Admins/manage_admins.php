@@ -5,7 +5,9 @@ if (!$is_super_admin) {
     ?>
     <div class="alert alert-danger">Unauthorized. Only a Super Admin can open this page.</div>
     </div>
-    <?php $base = "../"; include "../Footer.php"; ?>
+<?php
+include "Footer.php";
+?>
     </body>
     </html>
     <?php
@@ -109,6 +111,8 @@ $admins = mysqli_query($conn, "SELECT admins.admin_id, admins.full_name, admins.
 
 </div>
 
-<?php $base = "../"; include "../Footer.php"; ?>
+<?php
+include "Footer.php";
+?>
 </body>
 </html>

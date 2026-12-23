@@ -60,7 +60,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <title>Contact Us - Room Booking System</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="style.css">
 
 <style>
 
@@ -141,36 +141,36 @@ body {
         <div class="alert alert-danger"><?php echo htmlspecialchars($error_message); ?></div>
     <?php } ?>
 
-    <div class="row g-4">
+    <div class="contact-layout">
 
-        <div class="col-lg-8">
+        <div>
             <div class="card-box">
                 <h2>Send us a message</h2>
 
                 <form method="POST" action="ContactUs.php" onsubmit="return validateForm()">
 
-                    <div class="row g-3">
+                    <div class="contact-fields">
 
-                        <div class="col-md-6">
+                        <div>
                             <label for="full_name">Full Name</label>
                             <input type="text" class="form-control" id="full_name" name="full_name"
                                    value="<?php echo htmlspecialchars($full_name); ?>">
                         </div>
 
-                        <div class="col-md-6">
+                        <div>
                             <label for="email">Email</label>
                             <input type="text" class="form-control" id="email" name="email"
                                    value="<?php echo htmlspecialchars($email); ?>">
                         </div>
 
-                        <div class="col-12">
+                        <div class="full-width">
                             <label for="subject">Subject</label>
                             <input type="text" class="form-control" id="subject" name="subject"
                                    placeholder="e.g. Problem with my booking"
                                    value="<?php echo htmlspecialchars($subject); ?>">
                         </div>
 
-                        <div class="col-12">
+                        <div class="full-width">
                             <label for="message">Message</label>
                             <textarea class="form-control" id="message" name="message" rows="5"
                                       placeholder="Write your message here"><?php echo htmlspecialchars($message); ?></textarea>
@@ -183,7 +183,7 @@ body {
             </div>
         </div>
 
-        <div class="col-lg-4">
+        <div>
             <div class="card-box">
                 <h2>Contact Information</h2>
 

@@ -181,9 +181,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && $logged_in) {
 
     <title>Book Room</title>
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
-        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 
     <style>
         body {
@@ -230,6 +228,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && $logged_in) {
                 Room not found.
             </div>
 
+        <?php } elseif (strtolower($room['status']) != 'available') { ?>
+
+            <div class="alert alert-danger">
+                Sorry, this room is not available.
+                <a href="Search.php">Choose another room</a>
+            </div>
+
         <?php } else { ?>
 
 
@@ -273,9 +278,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && $logged_in) {
 
             <?php } else { ?>
 
-                <div class="row">
+                <div class="booking-layout">
 
-                    <div class="col-md-7">
+                    <div>
 
                         <div class="card p-4">
 
@@ -362,7 +367,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && $logged_in) {
 
                     </div>
 
-                    <div class="col-md-5">
+                    <div>
 
                         <div class="card">
 

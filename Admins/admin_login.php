@@ -1,6 +1,6 @@
 <?php
 session_start();
-include "../dbconnection.php";
+include __DIR__ . "/dbconnection.php";
 
 if (isset($_SESSION['admin_id'])) {
     header("Location: admin_dashboard.php");
@@ -41,7 +41,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 <meta charset="UTF-8">
 <title>Admin Login - Room Booking System</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
@@ -77,6 +76,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     </div>
 </div>
 
-<?php $base = "../"; include "../Footer.php"; ?>
+<?php
+include "Footer.php";
+?>
 </body>
 </html>

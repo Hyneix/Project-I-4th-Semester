@@ -137,42 +137,42 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         <input type="hidden" name="room_id" value="<?php echo $room_id; ?>">
 
-        <div class="row g-3">
+        <div class="form-grid">
 
-            <div class="col-md-6">
+            <div class="span-2">
                 <label class="form-label" for="room_name">Room Name</label>
                 <input type="text" class="form-control" id="room_name" name="room_name"
                        value="<?php echo htmlspecialchars($room['room_name']); ?>" required>
             </div>
 
-            <div class="col-md-6">
+            <div class="span-2">
                 <label class="form-label" for="room_type">Room Type</label>
                 <input type="text" class="form-control" id="room_type" name="room_type"
                        placeholder="e.g. Deluxe"
                        value="<?php echo htmlspecialchars((string) $room['room_type']); ?>">
             </div>
 
-            <div class="col-md-6">
+            <div class="span-2">
                 <label class="form-label" for="location">Location</label>
                 <input type="text" class="form-control" id="location" name="location"
                        placeholder="e.g. Kathmandu"
                        value="<?php echo htmlspecialchars((string) $room['location']); ?>">
             </div>
 
-            <div class="col-md-3">
+            <div>
                 <label class="form-label" for="capacity">Capacity</label>
                 <input type="number" class="form-control" id="capacity" name="capacity" min="1"
                        value="<?php echo (int) $room['capacity']; ?>" required>
             </div>
 
-            <div class="col-md-3">
+            <div>
                 <label class="form-label" for="price_per_night">Price per Night (Rs.)</label>
                 <input type="number" class="form-control" id="price_per_night" name="price_per_night"
                        min="0" step="0.01"
                        value="<?php echo htmlspecialchars($room['price_per_night']); ?>" required>
             </div>
 
-            <div class="col-md-6">
+            <div class="span-2">
                 <label class="form-label" for="status">Status</label>
                 <select class="form-select" id="status" name="status">
                     <?php foreach ($statuses as $status) { ?>
@@ -183,12 +183,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 </select>
             </div>
 
-            <div class="col-12">
+            <div class="full-width">
                 <label class="form-label" for="description">Description</label>
                 <textarea class="form-control" id="description" name="description" rows="3"><?php echo htmlspecialchars((string) $room['description']); ?></textarea>
             </div>
 
-            <div class="col-12">
+            <div class="full-width">
                 <label class="form-label" for="image">Room Image (JPG or PNG, max 2 MB)</label>
 
                 <?php if ($old_image != "") { ?>
@@ -215,6 +215,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 </div>
 
-<?php $base = "../"; include "../Footer.php"; ?>
+<?php
+include "Footer.php";
+?>
 </body>
 </html>

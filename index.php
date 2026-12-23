@@ -28,8 +28,7 @@ $popular_rooms = $conn->query(
 <title>Room Booking System - Find a room in seconds</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="style.css">
 
 <style>
 
@@ -394,24 +393,24 @@ body {
     <div class="search-bar-card">
         <form action="Search.php" method="GET" onsubmit="return validateSearchForm();">
 
-            <div class="row g-3 align-items-center">
+            <div class="hero-search">
 
                 
-                <div class="col-md-6">
+                <div>
                     <label for="location">Room name</label>
                     <input type="text" class="form-control" id="location"
                            name="location" placeholder="e.g. Deluxe, Kathmandu">
                 </div>
 
-                <div class="col-md-4 search-divider">
+                <div class="search-divider">
                     <label for="guests">Guests</label>
                     <input type="number" class="form-control" id="guests"
                            name="guests" min="1" placeholder="1">
                 </div>
 
-                <div class="col-md-2 text-md-end d-grid">
+                <div class="search-action">
                     <button type="submit" class="search-circle-btn" title="Search">
-                        <i class="bi bi-arrow-right"></i>
+                        <span class="icon">&rarr;</span>
                     </button>
                 </div>
 
@@ -466,7 +465,19 @@ body {
 
             <?php while ($room = $popular_rooms->fetch_assoc()) { ?>
 
-                <a href="Booking.php?room_id=<?php echo (int) $room['room_id']; ?>" class="room-card">
+                <?php
+                // Check the room status. Only 'Available' rooms can be opened.
+                $is_available = strtolower($room['status']) == 'available';
+
+                if ($is_available) {
+                    $link = 'Booking.php?room_id=' . (int) $room['room_id'];
+                    $click = '';
+                } else {
+                    $link = '#';
+                    $click = "alert('Sorry, this room is not available.'); return false;";
+                }
+                ?>
+                <a href="<?php echo $link; ?>" class="room-card" onclick="<?php echo htmlspecialchars($click); ?>">
 
                     <div class="room-img-wrap">
 
@@ -483,7 +494,7 @@ body {
                             <span class="room-badge badge-unavailable">Unavailable</span>
                         <?php } ?>
 
-                        <span class="room-heart"><i class="bi bi-heart"></i></span>
+                        <span class="room-heart"><span class="icon">&#9825;</span></span>
 
                     </div>
 
@@ -496,7 +507,7 @@ body {
                         </div>
                         <div class="room-foot">
                             <span>Capacity: <?php echo (int) $room['capacity']; ?></span>
-                            <span class="arrow"><i class="bi bi-chevron-right"></i></span>
+                            <span class="arrow"><span class="icon">&rsaquo;</span></span>
                         </div>
                     </div>
 
@@ -514,27 +525,27 @@ body {
 
     <h2 class="section-title">Why book with us</h2>
 
-    <div class="row g-3">
+    <div class="features">
 
-        <div class="col-md-4">
+        <div>
             <div class="feature-card">
-                <div class="feature-icon"><i class="bi bi-search"></i></div>
+                <div class="feature-icon"><span class="icon">&#128269;</span></div>
                 <h6>Easy Search</h6>
                 <p>Find rooms by city, type or number of guests in seconds.</p>
             </div>
         </div>
 
-        <div class="col-md-4">
+        <div>
             <div class="feature-card">
-                <div class="feature-icon"><i class="bi bi-calendar-check"></i></div>
+                <div class="feature-icon"><span class="icon">&#128197;</span></div>
                 <h6>Instant Booking</h6>
                 <p>Book a suitable room online with just a few clicks.</p>
             </div>
         </div>
 
-        <div class="col-md-4">
+        <div>
             <div class="feature-card">
-                <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+                <div class="feature-icon"><span class="icon">&#10004;</span></div>
                 <h6>Trusted Rooms</h6>
                 <p>Every listed room is verified and ready for your stay.</p>
             </div>
@@ -545,7 +556,7 @@ body {
     <div class="newsletter-box">
 
         <div class="d-flex align-items-center">
-            <i class="bi bi-hand-holding-heart big-icon"></i>
+            <span class="icon big-icon">&#127873;</span>
             <div>
                 <h5>Pssst!</h5>
                 <p>Do you want to get secret offers and best prices for amazing stays?<br>
@@ -563,7 +574,6 @@ body {
 
 <?php include "Footer.php"; ?>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
 function validateSearchForm() {

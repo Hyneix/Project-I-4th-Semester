@@ -3,7 +3,7 @@
 // - No admins yet: anyone can create the first one (it becomes Super Admin).
 // - After that: only a logged-in Super Admin can add admins and choose their role.
 session_start();
-include "../dbconnection.php";
+include __DIR__ . "/dbconnection.php";
 
 $result = mysqli_query($conn, "SELECT COUNT(*) FROM admins");
 $is_first_admin = (mysqli_fetch_row($result)[0] == 0);
@@ -106,7 +106,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 <meta charset="UTF-8">
 <title>Admin Register - Room Booking System</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
@@ -180,6 +179,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     </div>
 </div>
 
-<?php $base = "../"; include "../Footer.php"; ?>
+<?php
+include "Footer.php";
+?>
 </body>
 </html>
