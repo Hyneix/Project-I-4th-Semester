@@ -555,14 +555,14 @@ body {
 
     <div class="newsletter-box">
 
-        <div class="d-flex align-items-center">
+        <!-- <div class="d-flex align-items-center">
             <span class="icon big-icon">&#127873;</span>
             <div>
                 <h5>Pssst!</h5>
                 <p>Do you want to get secret offers and best prices for amazing stays?<br>
                    Sign up to join our Travel Club!</p>
             </div>
-        </div>
+        </div> -->
 
         <?php if (!isset($_SESSION['user_id'])) { ?>
             <a href="register.php" class="btn-outline-blue">Sign up for newsletter</a>
